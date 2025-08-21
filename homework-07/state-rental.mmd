@@ -1,0 +1,12 @@
+%% Mermaid State Diagram for Rental
+stateDiagram-v2
+    [*] --> Created
+    Created --> Active: payment.captured
+    Active --> Extended: extend()
+    Extended --> Active: continue
+    Active --> Expired: now >= endAt
+    Created --> Cancelled: cancel()
+    Active --> Cancelled: cancel()
+    Extended --> Cancelled: cancel()
+    Expired --> [*]
+    Cancelled --> [*]

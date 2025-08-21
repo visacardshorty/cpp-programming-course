@@ -1,0 +1,17 @@
+%% Mermaid Sequence Diagram: Admin adds a new movie
+sequenceDiagram
+    actor A as Admin
+    participant UI as AdminPanel
+    participant AS as AuthService
+    participant CS as ContentService
+    participant VS as ValidationService
+
+    A->>UI: Відкрити форму "Новий фільм"
+    UI->>AS: Перевірити права адміністратора
+    AS-->>UI: ОК
+    A->>UI: Заповнює метадані (title, year, genres, ціни)
+    UI->>VS: Валідація полів
+    VS-->>UI: Валідно
+    UI->>CS: Створити фільм (payload)
+    CS-->>UI: Фільм створено (id)
+    UI-->>A: Підтвердження + картка фільму

@@ -1,0 +1,25 @@
+%% Mermaid Sequence Diagram: User purchases a movie
+sequenceDiagram
+    actor U as User
+    participant UI as WebApp
+    participant MS as MovieService
+    participant AS as AuthService
+    participant PS as PaymentService
+    participant OS as OrderService
+    participant ACS as AccessService
+
+    U->>UI: Обирає фільм
+    UI->>MS: Перевірити наявність фільму(id)
+    MS-->>UI: Доступний
+    U->>UI: Натискає "Купити"
+    UI->>AS: Перевірити авторизацію
+    AS-->>UI: ОК (сесія валідна)
+    UI->>PS: Відкрити форму оплати (amount, method)
+    U->>PS: Вводить дані картки
+    PS->>PS: Обробка платежу (authorize/capture)
+    PS-->>UI: Платіж успішний
+    UI->>OS: Створити покупку (userId, movieId, paymentId)
+    OS-->>UI: Покупку створено
+    UI->>ACS: Надати доступ (перевірити право перегляду)
+    ACS-->>UI: Доступ надано
+    UI-->>U: Підтвердження + кнопка "Дивитися"

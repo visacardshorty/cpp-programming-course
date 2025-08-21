@@ -1,0 +1,157 @@
+%% Mermaid Class Diagram
+classDiagram
+    direction LR
+
+    class User {
+        - id: UUID
+        - email: string
+        - passwordHash: string
+        - status: UserStatus
+        + register(email, password)
+        + login(email, password)
+        + logout()
+    }
+
+    class RegisteredUser {
+        - name: string
+        - defaultPaymentMethod: PaymentMethod
+        + purchase(movie: Movie, method: PaymentMethod) : Purchase
+        + rent(movie: Movie, method: PaymentMethod, hours: int) : Rental
+        + watch(movie: Movie) : StreamSession
+        + addReview(movie: Movie, rating: int, text: string) : Review
+        + manageProfile(...)
+    }
+
+    class Administrator {
+        + addMovie(movie: Movie)
+        + editMovie(movie: Movie)
+        + deactivateMovie(movie: Movie)
+        + manageUsers(...)
+        + moderateReviews(...)
+    }
+
+    class Movie {
+        - id: UUID
+        - title: string
+        - description: string
+        - releaseYear: int
+        - priceBuy: money
+        - priceRent: money
+        - durationMin: int
+        - isActive: bool
+    }
+
+    class Genre {
+        - id: UUID
+        - name: string
+    }
+
+    class Purchase {
+        - id: UUID
+        - userId: UUID
+        - movieId: UUID
+        - createdAt: datetime
+        - paymentId: UUID
+        + isAccessible() bool
+    }
+
+    class Rental {
+        - id: UUID
+        - userId: UUID
+        - movieId: UUID
+        - status: RentalStatus
+        - startAt: datetime
+        - endAt: datetime
+        - paymentId: UUID
+        + extend(hours: int)
+        + cancel()
+        + isActive() bool
+    }
+
+    class PaymentMethod {
+        - id: UUID
+        - type: PaymentType
+        - maskedPan: string
+        - holderName: string
+        + validate() bool
+    }
+
+    class Payment {
+        - id: UUID
+        - amount: money
+        - currency: string
+        - status: PaymentStatus
+        - providerRef: string
+        + authorize(method: PaymentMethod) bool
+        + capture() bool
+        + refund() bool
+    }
+
+    class Review {
+        - id: UUID
+        - userId: UUID
+        - movieId: UUID
+        - rating: int
+        - text: string
+        - createdAt: datetime
+    }
+
+    class AccessService {
+        + canWatch(user: RegisteredUser, movie: Movie) bool
+    }
+
+    class StreamSession {
+        - id: UUID
+        - startedAt: datetime
+        - lastPositionSec: int
+        + end()
+    }
+
+    enum UserStatus {
+        Active
+        Blocked
+    }
+
+    enum RentalStatus {
+        Created
+        Active
+        Extended
+        Expired
+        Cancelled
+    }
+
+    enum PaymentStatus {
+        Created
+        Authorized
+        Captured
+        Refunded
+        Failed
+    }
+
+    enum PaymentType {
+        Card
+        ApplePay
+        GooglePay
+    }
+
+    User <|-- RegisteredUser
+    User <|-- Administrator
+
+    Movie "1" o-- "0..*" Review : has
+    RegisteredUser "1" o-- "0..*" Review : writes
+
+    RegisteredUser "1" o-- "0..*" Purchase
+    RegisteredUser "1" o-- "0..*" Rental
+    Purchase "1" --> "1" Movie
+    Rental "1" --> "1" Movie
+
+    Purchase "1" --> "1" Payment
+    Rental "1" --> "1" Payment
+    RegisteredUser "1" o-- "0..*" PaymentMethod
+
+    Movie "0..*" -- "0..*" Genre : categorized
+
+    AccessService ..> Purchase : checks
+    AccessService ..> Rental : checks
+    RegisteredUser ..> AccessService : uses
+    RegisteredUser ..> StreamSession : starts
